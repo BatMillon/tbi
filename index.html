@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v113</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v114</title>
 <script>if(/^https?:$/.test(location.protocol)){for(const [r,h] of [['manifest','manifest.webmanifest'],['icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}</script>
 <style>
 :root{--bar:var(--bar);--btn:var(--btn);--btnh:var(--btnh);--acc:var(--acc);--txt:#eef1f6;--mut:#9aa3b5}
@@ -957,7 +957,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
   <div class="mrowb end"><button id="crsClose">Fermer</button></div>
 </div></div>
 <div id="setDlg" class="mdl"><div class="mbox wide">
-  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v113 · 30/11/2026</small></h3>
+  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v114 · 30/11/2026</small></h3>
   <div class="sec"><b>Main d'écriture</b><div id="stHand" class="btnrow"><button data-h="gaucher">✋ Gaucher (outils à droite)</button><button data-h="droitier">🤚 Droitier (outils à gauche)</button></div></div>
   <div class="sec"><b>Sélection (Manipuler)</b><div id="stSel" class="btnrow"><button data-sm="rect">▭ Cadre rectangulaire</button><button data-sm="free">➰ Forme libre (lasso)</button></div><div class="mut">Glisser dans le vide avec ✋ Manipuler : on encadre les objets à sélectionner.</div></div>
   <div class="sec"><b>Dossier des classes</b> <span id="stRoot" class="mut"></span>
@@ -6945,7 +6945,7 @@ async function openBook(cls,silent){
     if(BOOK){stash();try{if(BOOK.idx.cur)await writeChapter(BOOK.idx.cur);await writeIndex();}catch(_){}BOOK=null;}
     const annee=schoolYear();
     busy('Ouverture du cahier '+cls+'…');
-    const cdir=await withTimeout(cahierDir(root,cls,annee,true),15000,'dossier de l\'année');if(!cdir)return false;
+    const cdir=await withTimeout(cahierDir(root,cls,annee,true),15000,'dossier de l\'année');if(!cdir){busy(null);return false;}
     let migre=false;try{migre=await withTimeout(migrateLegacyIfNeeded(root,cls,cdir),60000,'récupération de l\'ancien cahier');}catch(e){showErr(e);}
     busy('Ouverture du cahier '+cls+'…');
     const dir=cdir,bak=await dir.getDirectoryHandle('Sauvegardes',{create:true});
@@ -6958,6 +6958,7 @@ async function openBook(cls,silent){
     try{localStorage.setItem('tbi-book-cls',cls);}catch(_){}
     if(idx.cur){try{await ensureLoaded(idx.cur);show();backup(idx.cur).catch(()=>{});}catch(e){fail(e);}}
     updateBar();
+    busy(null); // v114 : sinon le message restait affiché à la réouverture automatique au démarrage
     if(migre)flash(`📦 Ancien cahier « @ ${cls} » récupéré dans « TBI Archives Annuelles / ${annee} ».`);
     return true;
    }catch(e){busy(null);showErr(e);return false;} // filet de sécurité : toute erreur imprévue s'affiche au lieu de rester silencieuse
