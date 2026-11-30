@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v112</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v113</title>
+<script>if(/^https?:$/.test(location.protocol)){for(const [r,h] of [['manifest','manifest.webmanifest'],['icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}</script>
 <style>
 :root{--bar:var(--bar);--btn:var(--btn);--btnh:var(--btnh);--acc:var(--acc);--txt:#eef1f6;--mut:#9aa3b5}
 *{box-sizing:border-box}
@@ -956,7 +957,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
   <div class="mrowb end"><button id="crsClose">Fermer</button></div>
 </div></div>
 <div id="setDlg" class="mdl"><div class="mbox wide">
-  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v112 · 30/11/2026</small></h3>
+  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v113 · 30/11/2026</small></h3>
   <div class="sec"><b>Main d'écriture</b><div id="stHand" class="btnrow"><button data-h="gaucher">✋ Gaucher (outils à droite)</button><button data-h="droitier">🤚 Droitier (outils à gauche)</button></div></div>
   <div class="sec"><b>Sélection (Manipuler)</b><div id="stSel" class="btnrow"><button data-sm="rect">▭ Cadre rectangulaire</button><button data-sm="free">➰ Forme libre (lasso)</button></div><div class="mut">Glisser dans le vide avec ✋ Manipuler : on encadre les objets à sélectionner.</div></div>
   <div class="sec"><b>Dossier des classes</b> <span id="stRoot" class="mut"></span>
@@ -1002,7 +1003,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
 <input type="file" id="imgIn" accept="image/*" style="display:none">
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
-<link rel="manifest" href="manifest.webmanifest">
+
 <meta name="theme-color" content="#1f2430">
 <script src="tbi-config.js"></script>
 <script>
@@ -7488,6 +7489,43 @@ addEventListener('pagehide',close);
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(ov.classList.contains('on')){if(stream)list();else start(E('camSel').value);}});
 E('btnCam').onclick=open;
 }
+</script>
+<script>/* VERSION EN LIGNE : bouton d'installation et guide de premier lancement (v113). Sans effet sur TBI.exe (file://). */
+(()=>{
+if(!/^https?:$/.test(location.protocol))return;
+const mq=matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)');
+const appli=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
+let ev=null,box=null,g=null;
+const hide=()=>{if(box){box.remove();box=null;}};
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();ev=e;if(appli()||box||sessionStorage.getItem('instNon'))return;
+  box=document.createElement('div');box.id='instBox';
+  box.style.cssText='position:fixed;right:12px;top:70px;z-index:44;display:flex;gap:6px;background:var(--bar);color:var(--txt);border-radius:12px;padding:6px;box-shadow:0 8px 24px #0008';
+  box.innerHTML='<button id="instGo" style="background:#2f6fed;color:#fff;border:0;border-radius:9px;padding:0 14px;min-height:44px;font-size:15px;cursor:pointer">⬇ Installer l\'application</button><button id="instNo" title="Pas maintenant" style="background:var(--btn);color:var(--txt);border:0;border-radius:9px;min-width:44px;min-height:44px;cursor:pointer">✕</button>';
+  document.body.appendChild(box);
+  box.querySelector('#instGo').onclick=async()=>{const p=ev;if(!p)return;ev=null;hide();try{await p.prompt();await p.userChoice;}catch(_){}};
+  box.querySelector('#instNo').onclick=()=>{sessionStorage.setItem('instNon','1');hide();};
+});
+async function guide(){
+  if(g||!appli()||localStorage.getItem('guideApp'))return;
+  try{if(await idbGet('root'))return;}catch(_){return;}
+  if(g)return;
+  g=document.createElement('div');g.id='guideDlg';g.className='mdl on';g.style.zIndex=46;
+  g.innerHTML='<div class="mbox"><h3>👋 Premier lancement : deux réglages, une seule fois</h3>'
+    +'<div><b>1.</b> Indiquez le dossier de vos cours, nommé « TBI ».</div><button id="gdDir">📁 Choisir le dossier « TBI »</button>'
+    +'<div><b>2.</b> Facultatif : reprenez vos réglages avec le fichier « Profil TBI - ….json » exporté depuis votre ancien tableau (☰, Paramètres, Profil, Exporter). La page se recharge.</div><button id="gdPf">⬆ Importer mon profil</button>'
+    +'<button id="gdEnd">Fermer ce guide</button></div>';
+  document.body.appendChild(g);
+  g.querySelector('#gdDir').onclick=async e=>{const b=e.currentTarget;if(await pickRoot()){b.textContent='✅ Dossier « TBI » choisi';b.disabled=true;}};
+  g.querySelector('#gdPf').onclick=()=>$('#pfFile').click();
+  g.querySelector('#gdEnd').onclick=()=>{localStorage.setItem('guideApp','1');g.remove();g=null;};
+}
+addEventListener('keydown',e=>{if(g)e.stopImmediatePropagation();},true);
+addEventListener('paste',e=>{if(g){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('appinstalled',()=>{hide();setTimeout(guide,1500);});
+if(mq.addEventListener)mq.addEventListener('change',()=>{if(appli()){hide();guide();}});
+addEventListener('load',()=>setTimeout(guide,800));
+})();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 <script>
