@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v121</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v122</title>
 <script>if(/^https?:$/.test(location.protocol)){for(const [r,h] of [['manifest','manifest.webmanifest'],['icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}</script>
 <style>
 :root{--bar:var(--bar);--btn:var(--btn);--btnh:var(--btnh);--acc:var(--acc);--txt:#eef1f6;--mut:#9aa3b5}
@@ -776,7 +776,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
 
 /* v117/v120 : animations ; v120 : indépendantes du réglage Windows (souvent coupé sur les PC d'établissement), réglage propre dans Paramètres */
 @media all{
-@keyframes tbiPop{from{opacity:0;filter:blur(14px);scale:.97}to{opacity:1;filter:blur(0);scale:1}}
+@keyframes tbiPop{from{opacity:0;filter:blur(6px);scale:.98}to{opacity:1;filter:blur(0);scale:1}}
 @keyframes tbiFade{from{opacity:0}to{opacity:1}}
 @keyframes tbiTurn{from{opacity:.4}to{opacity:1}}
 #ckWin.on,#dashBox.on{animation:tbiPop .2s cubic-bezier(.2,.8,.3,1)}
@@ -983,7 +983,7 @@ body.noAnim *,body.noAnim *::before,body.noAnim *::after{animation:none!importan
   <div class="mrowb end"><button id="crsClose">Fermer</button></div>
 </div></div>
 <div id="setDlg" class="mdl"><div class="mbox wide">
-  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v121 · 30/11/2026</small></h3>
+  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v122 · 30/11/2026</small></h3>
   <div class="sec"><b>Main d'écriture</b><div id="stHand" class="btnrow"><button data-h="gaucher">✋ Gaucher (outils à droite)</button><button data-h="droitier">🤚 Droitier (outils à gauche)</button></div></div>
   <div class="sec"><b>Sélection (Manipuler)</b><div id="stSel" class="btnrow"><button data-sm="rect">▭ Cadre rectangulaire</button><button data-sm="free">➰ Forme libre (lasso)</button></div><div class="mut">Glisser dans le vide avec ✋ Manipuler : on encadre les objets à sélectionner.</div></div>
   <div class="sec"><b>Dossier des classes</b> <span id="stRoot" class="mut"></span>
@@ -4509,12 +4509,14 @@ addEventListener('pagehide',()=>{try{pfAuto();}catch(_){}});
   const cp=(g,r)=>`circle(${Math.round(r)}px at ${Math.round(g.x)}px ${Math.round(g.y)}px)`;
   /* v121 : le cercle ne rendait pas bien (avis de Marc) -> apparition et disparition en fondu flou */
   function opening(el){const t=tgt(el);if(t!==el)el.animate([{opacity:0,backdropFilter:'blur(0px)'},{opacity:1}],{duration:300,easing:'ease-out'});
-    t.animate([{opacity:0,filter:'blur(16px)',scale:.97},{opacity:1,filter:'blur(0px)',scale:1}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'});}
+    t.animate([{opacity:0,filter:'blur(6px)',scale:.98},{opacity:1,filter:'blur(0px)',scale:1}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'});}
   function closing(el){const t=tgt(el);el.style.setProperty('display',el._disp,'important');el.classList.add('tbiOut');
     const fin=()=>{if(!el.classList.contains('on')&&el.classList.contains('tbiOut')){el.classList.remove('tbiOut');el.style.removeProperty('display');}};
     if(t!==el)el.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in'});
-    t.animate([{opacity:1,filter:'blur(0px)',scale:1},{opacity:0,filter:'blur(14px)',scale:.98}],{duration:260,easing:'ease-in'}).onfinish=fin;
+    t.animate([{opacity:1,filter:'blur(0px)',scale:1},{opacity:0,filter:'blur(5px)',scale:.985}],{duration:240,easing:'ease-in'}).onfinish=fin;
     clearTimeout(el._outT);el._outT=setTimeout(fin,340);}
+  window.tbiIn=el=>{if(anim())try{el.animate([{opacity:0,filter:'blur(6px)',scale:.98},{opacity:1,filter:'blur(0px)',scale:1}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'});}catch(_){}};
+  window.tbiGone=el=>{if(!anim()){el.remove();return;}el.style.pointerEvents='none';try{el.animate([{opacity:1,filter:'blur(0px)',scale:1},{opacity:0,filter:'blur(5px)',scale:.985}],{duration:240,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove();}catch(_){el.remove();}setTimeout(()=>el.remove(),320);};
   const mo=new MutationObserver(L=>{for(const m of L){const el=m.target;if(!el.matches||!el.matches(SEL))continue;
     const was=(m.oldValue||'').split(/\s+/).includes('on'),now=el.classList.contains('on');if(was===now)continue;
     if(now){if(el.classList.contains('tbiOut'))el.classList.remove('tbiOut');if(el.style.display)el.style.removeProperty('display');el._disp=getComputedStyle(el).display;if(anim())try{opening(el);}catch(_){}continue;}
@@ -7426,11 +7428,11 @@ function updateBar(){
   q('#cbPrev').disabled=i<=0;q('#cbNext').disabled=i<0||i>=L.length-1;
 }
 function bookPen(){const exo=BOOK&&BOOK.idx.sec==='exo';tbiPen(exo?CORR:'#111111',true);}
-function closePop(){if(popEl){popEl.remove();popEl=null;popAnchor=null;}}
+function closePop(){if(popEl){const p=popEl;popEl=null;popAnchor=null;if(window.tbiGone)tbiGone(p);else p.remove();}} // v122 : disparition en fondu flou
 let popKind='chapters';
 function togglePop(kind,anchor){if(popEl&&popAnchor===anchor){closePop();return;}popKind=kind;popAnchor=anchor;renderPop();}
 function renderPop(){
-  if(!popAnchor)return;if(!popEl){popEl=document.createElement('div');popEl.id='cbPop';document.body.appendChild(popEl);popEl.addEventListener('pointerdown',e=>e.stopPropagation());popEl.addEventListener('click',e=>{onPop(e).catch(showErr);});}
+  if(!popAnchor)return;if(!popEl){popEl=document.createElement('div');popEl.id='cbPop';document.body.appendChild(popEl);if(window.tbiIn)tbiIn(popEl);popEl.addEventListener('pointerdown',e=>e.stopPropagation());popEl.addEventListener('click',e=>{onPop(e).catch(showErr);});}
   let h='';
   if(!BOOK||popKind==='books'){
     const cl=(typeof cfg!=='undefined'&&cfg.classes)||[];
