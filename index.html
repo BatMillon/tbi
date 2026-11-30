@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v114</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v115</title>
 <script>if(/^https?:$/.test(location.protocol)){for(const [r,h] of [['manifest','manifest.webmanifest'],['icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}</script>
 <style>
 :root{--bar:var(--bar);--btn:var(--btn);--btnh:var(--btnh);--acc:var(--acc);--txt:#eef1f6;--mut:#9aa3b5}
@@ -957,7 +957,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
   <div class="mrowb end"><button id="crsClose">Fermer</button></div>
 </div></div>
 <div id="setDlg" class="mdl"><div class="mbox wide">
-  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v114 · 30/11/2026</small></h3>
+  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v115 · 30/11/2026</small></h3>
   <div class="sec"><b>Main d'écriture</b><div id="stHand" class="btnrow"><button data-h="gaucher">✋ Gaucher (outils à droite)</button><button data-h="droitier">🤚 Droitier (outils à gauche)</button></div></div>
   <div class="sec"><b>Sélection (Manipuler)</b><div id="stSel" class="btnrow"><button data-sm="rect">▭ Cadre rectangulaire</button><button data-sm="free">➰ Forme libre (lasso)</button></div><div class="mut">Glisser dans le vide avec ✋ Manipuler : on encadre les objets à sélectionner.</div></div>
   <div class="sec"><b>Dossier des classes</b> <span id="stRoot" class="mut"></span>
@@ -5735,24 +5735,24 @@ function gearPath(cx,cy,r,n,tooth){let d='';const a=Math.PI*2/n,p=(rad,ang)=>f(c
   for(let i=0;i<n;i++){const t=i*a;d+=(i?'L':'M')+[p(r,t-a*.3),p(r+tooth,t-a*.17),p(r+tooth,t+a*.17),p(r,t+a*.3)].join('L');}return d+'Z';}
 function gear(cx,cy,r,n,rot,col,op){let h='';for(let i=0;i<5;i++){const a=i*Math.PI*2/5;h+=`<circle cx="${f(cx+r*.5*Math.cos(a))}" cy="${f(cy+r*.5*Math.sin(a))}" r="${f(r*.17)}" fill="#120a04" opacity=".92"/>`;}
   return `<g transform="rotate(${f(rot)} ${cx} ${cy})" opacity="${op}"><path d="${gearPath(cx,cy,r,n,r*.19)}" fill="url(#ckBrass)" stroke="#2a1806" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="${f(r*.8)}" fill="none" stroke="#2a1806" stroke-opacity=".5"/>${h}<circle cx="${cx}" cy="${cy}" r="${f(r*.2)}" fill="url(#ckBrass)" stroke="#2a1806"/><circle cx="${cx}" cy="${cy}" r="${f(r*.07)}" fill="#1a0f05"/></g>`;}
-function caseSvg(S){
-  const rw=S.id==='scifi'?7:13;let o=`<rect x="3" y="3" width="394" height="294" rx="28" fill="url(#ckRim)" filter="url(#ckSh)"/>`;
+function caseSvg(S,W,H){ // v115 : cadre redessiné à la taille réelle de la fenêtre (W×H unités) au lieu d'un 400×300 rogné
+  const rw=S.id==='scifi'?7:13,g=Math.min(1,W/400,H/300),cx=W/2,cy=H/2;let o=`<rect x="3" y="3" width="${f(W-6)}" height="${f(H-6)}" rx="28" fill="url(#ckRim)" filter="url(#ckSh)"/>`;
   const wood=S.id==='vintage'||S.id==='craie';
-  o+=`<rect x="3" y="3" width="394" height="294" rx="28" fill="#000" filter="url(#ckSh)" opacity="0"/><rect x="3" y="3" width="394" height="294" rx="28" fill="#000" filter="url(#${wood?'ckWood':'ckBrush'})" opacity="${wood?.6:.3}"/><rect x="4.5" y="4.5" width="391" height="291" rx="27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;
-  o+=`<rect x="${3+rw}" y="${3+rw}" width="${394-2*rw}" height="${294-2*rw}" rx="${f(28-rw*.7)}" fill="url(#ckBg)" stroke="#000" stroke-opacity=".55" stroke-width="2.4"/>`;
-  const iw=394-2*rw,ih=294-2*rw,ix=3+rw,iy=3+rw;
-  if(S.id==='vintage'||S.id==='craie')o+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="${f(28-rw*.7)}" fill="#000" filter="url(#ckNoise)" opacity="${S.id==='craie'?.6:.45}"/>`;
-  if(S.id==='classic')o+=`<path d="M${ix+8} ${iy+ih*.42}Q200 ${iy+ih*.2} ${ix+iw-8} ${iy+ih*.42}L${ix+iw-8} ${iy+10}Q200 ${iy+2} ${ix+8} ${iy+10}Z" fill="#fff" opacity=".28"/>`;
-  if(S.id==='vintage')o+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="${f(28-rw*.7)}" fill="url(#ckVig)"/><rect x="${ix+6}" y="${iy+6}" width="${iw-12}" height="${ih-12}" rx="16" fill="none" stroke="${S.rim[0]}" stroke-opacity=".55" stroke-width="1.2"/>`;
+  o+=`<rect x="3" y="3" width="${f(W-6)}" height="${f(H-6)}" rx="28" fill="#000" filter="url(#${wood?'ckWood':'ckBrush'})" opacity="${wood?.6:.3}"/><rect x="4.5" y="4.5" width="${f(W-9)}" height="${f(H-9)}" rx="27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;
+  const iw=W-6-2*rw,ih=H-6-2*rw,ix=3+rw,iy=3+rw;
+  o+=`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="${f(28-rw*.7)}" fill="url(#ckBg)" stroke="#000" stroke-opacity=".55" stroke-width="2.4"/>`;
+  if(S.id==='vintage'||S.id==='craie')o+=`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="${f(28-rw*.7)}" fill="#000" filter="url(#ckNoise)" opacity="${S.id==='craie'?.6:.45}"/>`;
+  if(S.id==='classic')o+=`<path d="M${ix+8} ${f(iy+ih*.42)}Q${f(cx)} ${f(iy+ih*.2)} ${f(ix+iw-8)} ${f(iy+ih*.42)}L${f(ix+iw-8)} ${iy+10}Q${f(cx)} ${iy+2} ${ix+8} ${iy+10}Z" fill="#fff" opacity=".28"/>`;
+  if(S.id==='vintage')o+=`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="${f(28-rw*.7)}" fill="url(#ckVig)"/><rect x="${ix+6}" y="${iy+6}" width="${f(iw-12)}" height="${f(ih-12)}" rx="16" fill="none" stroke="${S.rim[0]}" stroke-opacity=".55" stroke-width="1.2"/>`;
   if(S.id==='steampunk'){
-    o+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="20" fill="#000" filter="url(#ckNoise)" opacity=".55"/>`+gear(36,40,30,10,8,S.panelLine,.95)+gear(338,236,56,15,3,S.panelLine,.9)+gear(344,58,28,8,12,S.panelLine,.9)+gear(52,246,34,10,5,S.panelLine,.9)+`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="20" fill="url(#ckVig)"/>`;
-    for(const [x,y] of [[18,18],[382,18],[18,282],[382,282],[200,9],[200,291],[9,150],[391,150]])o+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${S.rimHi}" stroke="#4a2c0a" stroke-width="1.2"/><circle cx="${x-1}" cy="${y-1}" r="1.2" fill="#fff" opacity=".8"/>`;}
+    o+=`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="20" fill="#000" filter="url(#ckNoise)" opacity=".55"/>`+gear(f(36*g),f(40*g),f(30*g),10,8,S.panelLine,.95)+gear(f(W-62*g),f(H-64*g),f(56*g),15,3,S.panelLine,.9)+gear(f(W-56*g),f(58*g),f(28*g),8,12,S.panelLine,.9)+gear(f(52*g),f(H-54*g),f(34*g),10,5,S.panelLine,.9)+`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="20" fill="url(#ckVig)"/>`;
+    for(const [x,y] of [[18,18],[W-18,18],[18,H-18],[W-18,H-18],[cx,9],[cx,H-9],[9,cy],[W-9,cy]])o+=`<circle cx="${f(x)}" cy="${f(y)}" r="3.6" fill="${S.rimHi}" stroke="#4a2c0a" stroke-width="1.2"/><circle cx="${f(x-1)}" cy="${f(y-1)}" r="1.2" fill="#fff" opacity=".8"/>`;}
   if(S.id==='scifi'){
-    o+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="20" fill="url(#ckGrid)"/><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="20" fill="url(#ckScan)"/>`;
-    const b=(x,y,sx,sy)=>`<path d="M${x} ${y+sy*22}V${y}H${x+sx*22}" />`;
-    o+=`<g fill="none" stroke="${S.acc}" stroke-width="2.4" stroke-linecap="round" filter="url(#ckGlow)">${b(24,24,1,1)}${b(376,24,-1,1)}${b(24,276,1,-1)}${b(376,276,-1,-1)}</g>`;}
-  if(S.id==='craie'){let sm='';for(const [x,y,rx,ry,op] of [[90,70,60,16,.07],[300,220,70,18,.06],[200,150,120,40,.05],[320,80,40,12,.06],[70,230,50,14,.05]])sm+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${op}" transform="rotate(-12 ${x} ${y})"/>`;o+=sm;
-    o+=`<rect x="${ix+6}" y="${iy+6}" width="${iw-12}" height="${ih-12}" rx="14" fill="none" stroke="${S.ink}" stroke-opacity=".28" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>`;}
+    o+=`<rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="20" fill="url(#ckGrid)"/><rect x="${ix}" y="${iy}" width="${f(iw)}" height="${f(ih)}" rx="20" fill="url(#ckScan)"/>`;
+    const b=(x,y,sx,sy)=>`<path d="M${f(x)} ${f(y+sy*22)}V${f(y)}H${f(x+sx*22)}" />`;
+    o+=`<g fill="none" stroke="${S.acc}" stroke-width="2.4" stroke-linecap="round" filter="url(#ckGlow)">${b(24,24,1,1)}${b(W-24,24,-1,1)}${b(24,H-24,1,-1)}${b(W-24,H-24,-1,-1)}</g>`;}
+  if(S.id==='craie'){let sm='';const ax=W/400,ay=H/300;for(const [x,y,rx,ry,op] of [[90,70,60,16,.07],[300,220,70,18,.06],[200,150,120,40,.05],[320,80,40,12,.06],[70,230,50,14,.05]])sm+=`<ellipse cx="${f(x*ax)}" cy="${f(y*ay)}" rx="${f(rx*ax)}" ry="${f(ry*ay)}" fill="#fff" opacity="${op}" transform="rotate(-12 ${f(x*ax)} ${f(y*ay)})"/>`;o+=sm;
+    o+=`<rect x="${ix+6}" y="${iy+6}" width="${f(iw-12)}" height="${f(ih-12)}" rx="14" fill="none" stroke="${S.ink}" stroke-opacity=".28" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>`;}
   return o;}
 function ticks(S,r){let a='',b='';for(let i=0;i<60;i++){const an=i*Math.PI/30,s=Math.sin(an),c=-Math.cos(an),M=i%5===0,r1=r-(M?15:8),r2=r-3,l=`M${f(200+r1*s)} ${f(150+r1*c)}L${f(200+r2*s)} ${f(150+r2*c)}`;if(M)b+=l;else a+=l;}
   return fx(S,`<path d="${a}" stroke="${S.ink}" stroke-width="1.1" opacity=".55" fill="none"/><path d="${b}" stroke="${S.ink}" stroke-width="${S.id==='scifi'?2.4:3.2}" stroke-linecap="round" fill="none"/>`);}
@@ -5839,17 +5839,33 @@ const captionOf=d=>d.k==='time'?d.d.toLocaleDateString('fr-FR',{weekday:'long',d
 /* ---------- les 5 modes ---------- */
 function caption(S,d,y){const t=captionOf(d),u=S.id==='scifi'?t.toUpperCase():t;
   return fx(S,`<text x="200" y="${y}" text-anchor="middle" font-family='${S.font}' font-size="${S.id==='scifi'?15:17}" ${S.id==='vintage'?'font-style="italic"':''} letter-spacing="${S.id==='scifi'?2:0}" fill="${S.ink}" opacity=".85">${u}</text>`);}
-function mDigital(S,d){
-  const s=strs(d),nx=S.digit==='nixie',H=nx?96:82,sh=s.sub?(nx?52:44):0,wM=rowW(s.main,H,S),wS=s.sub?rowW(s.sub,sh,S):0,tot=wM+(s.sub?16+wS:0),x0=200-tot/2,cy=nx?124:136;
+function digiG(S,d){const s=strs(d),nx=S.digit==='nixie',H=nx?96:82,sh=s.sub?(nx?52:44):0,wM=rowW(s.main,H,S),wS=s.sub?rowW(s.sub,sh,S):0,tot=wM+(s.sub?16+wS:0);return {s,nx,H,sh,wM,tot,x0:200-tot/2,cy:nx?124:136};}
+function mDigital(S,d,bare){ // bare (v115) : chiffres seuls, sans plaque ni légende (petite fenêtre : le temps prend toute la place)
+  const {s,nx,H,sh,wM,tot,x0,cy}=digiG(S,d);
   const blink=d.k!=='time'||d.ms<550||!(d.k==='time');
   let o='';
-  if(S.digit!=='flip'&&S.digit!=='nixie')o+=`<rect x="28" y="66" width="344" height="136" rx="16" fill="${S.panel}" stroke="${S.panelLine}" stroke-width="${S.id==='craie'?2.4:1.6}" ${S.id==='craie'?'stroke-dasharray="7 5"':''}/>`;
+  if(bare){}
+  else if(S.digit!=='flip'&&S.digit!=='nixie')o+=`<rect x="28" y="66" width="344" height="136" rx="16" fill="${S.panel}" stroke="${S.panelLine}" stroke-width="${S.id==='craie'?2.4:1.6}" ${S.id==='craie'?'stroke-dasharray="7 5"':''}/>`;
   else if(nx){let sc='';for(const px of [36,364])sc+=`<circle cx="${px}" cy="${cy+H/2+17}" r="4.6" fill="url(#ckBrass)" stroke="#120a04"/><line x1="${px-3}" y1="${cy+H/2+17}" x2="${px+3}" y2="${cy+H/2+17}" stroke="#120a04" stroke-width="1.2"/>`;
     o+=`<rect x="22" y="${cy+H/2}" width="356" height="34" rx="9" fill="url(#ckPlate)" stroke="#000"/><rect x="24" y="${cy+H/2+1}" width="352" height="2" rx="1" fill="#fff" opacity=".22"/>`+sc;}
   else o+=`<rect x="34" y="${cy+H/2+10}" width="332" height="6" rx="3" fill="${S.panelLine}" opacity=".55"/>`;
-  {const rowS=drawRow(s.main,x0,cy,H,S,blink)+(s.sub?drawRow(s.sub,x0+wM+16,cy+H/2-sh/2+(nx?0:0),sh,S,true):'');o+=nx?rowS:fx(S,rowS);}
-  if(S.digit==='seg'){o+=fx(S,`<text x="${f(x0)}" y="${cy-H/2-6}" font-size="10" fill="${S.ink}" opacity=".6" font-family='${S.font}' letter-spacing="2">${d.k==='time'?'HEURES · MINUTES':'MIN · SEC'}</text>`);}
-  return o+caption(S,d,238);}
+  {const rowS=drawRow(s.main,x0,cy,H,S,blink)+(s.sub?drawRow(s.sub,x0+wM+16,cy+H/2-sh/2,sh,S,true):'');o+=nx?rowS:fx(S,rowS);}
+  if(!bare&&S.digit==='seg'){o+=fx(S,`<text x="${f(x0)}" y="${cy-H/2-6}" font-size="10" fill="${S.ink}" opacity=".6" font-family='${S.font}' letter-spacing="2">${d.k==='time'?'HEURES · MINUTES':'MIN · SEC'}</text>`);}
+  return o+(bare?'':caption(S,d,238));}
+/* v115 : mise en page adaptée à la fenêtre. boxOf = ce qui doit toujours rester entier (unités du dessin 400×300) ;
+   ideal = proportions idéales du cadre ; en dessous de KMIN × la taille idéale, le cadre disparaît et le temps remplit la fenêtre. */
+const KMIN=.75;
+function boxOf(S,d,bare){
+  if(st.mode==='analog')return [66,16,268,268];
+  if(st.mode==='binary')return [30,38,340,226];
+  const g=digiG(S,d),m=g.H*.07;
+  if(bare)return [g.x0-m,g.cy-g.H/2-m,g.tot+2*m,g.H+2*m];
+  const lo=g.nx?[22,74,378]:S.digit==='flip'?[34,92,366]:[28,66,372],a=Math.min(lo[0],g.x0-4),b=Math.max(lo[2],g.x0+g.tot+4);
+  return [a,lo[1],b-a,244-lo[1]];}
+function ideal(S,d){
+  if(st.mode==='analog')return {IW:400,IH:300,pad:0};
+  const b=boxOf(S,d,false),ins=3+(S.id==='scifi'?7:13)+12;return {IW:Math.round(b[2]+2*ins),IH:Math.round(b[3]+2*ins),pad:12};}
+function bareFill(S){return st.mode==='analog'?'url(#ckBg)':(st.mode==='digital'&&S.digit==='flip')?'url(#ckBg)':S.panel;}
 function steamFace(R){
   let o=`<circle cx="200" cy="150" r="${R+9}" fill="url(#ckRim)" stroke="#1a0f05" stroke-width="1.5"/>`;
   for(let i=0;i<24;i++){const a=i*Math.PI/12;o+=`<circle cx="${f(200+(R+4.5)*Math.sin(a))}" cy="${f(150-(R+4.5)*Math.cos(a))}" r="2" fill="#f0d79a" stroke="#4a2c0a" stroke-width=".7"/>`;}
@@ -5932,26 +5948,34 @@ function mWords(S,d){
   return o;}
 
 /* ---------- décors du thème dans les coins ---------- */
-function themeDeco(){
-  const ti=themeInfo();if(!ti)return '';const T=ti.t;let o='';
-  const place=(str,x,y,wd,mir)=>{if(!str||/<text/.test(str))return '';
+function themeDeco(W,H){
+  const ti=themeInfo();if(!ti)return '';const T=ti.t,g=Math.min(1,W/400,H/300);
+  const place=(str,wd,bottom)=>{if(!str||/<text/.test(str))return '';
     const vb=/viewBox="([\d.\s-]+)"/.exec(str);if(!vb)return '';const [,,vw,vh]=vb[1].trim().split(/\s+/).map(Number);const hh=wd*vh/vw;
-    const s2=str.replace(/<svg /,`<svg x="${x}" y="${y-(y>150?hh:0)}" `).replace(/width="[\d.]+"/,`width="${wd}" height="${hh}"`);
-    return mir?`<g transform="translate(400 0) scale(-1 1)">${s2}</g>`:s2;};
-  o+=place(T.top,8,6,70,false)+place(T.top2,8,6,70,true)+place(T.gnd,8,294,78,false)+place(T.gnd2,8,294,78,true);
-  return o;}
+    return str.replace(/<svg /,`<svg x="8" y="${f(bottom?-6-hh:6)}" `).replace(/width="[\d.]+"/,`width="${wd}" height="${f(hh)}"`);};
+  const at=(str,wd,x,y,mir,bottom)=>{const s2=place(str,wd,bottom);return s2?`<g transform="translate(${f(x)} ${f(y)}) scale(${f(mir?-g:g)} ${f(g)})">${s2}</g>`:'';};
+  return at(T.top,70,0,0,false,false)+at(T.top2,70,W,0,true,false)+at(T.gnd,78,0,H,false,true)+at(T.gnd2,78,W,H,true,true);}
 
 /* ---------- assemblage ---------- */
-let svg=null,gS,gD,gT,sig='';
+let svg=null,gS,gD,gT,sig='',arTxt='';
+const q4=n=>Math.round(n*1e4)/1e4;
+function lay(S,d){ // mesure la zone réelle et place le cadre + le temps (v115)
+  const I=ideal(S,d),ar=I.IW+'/'+I.IH;if(ar!==arTxt){arTxt=ar;svg.style.aspectRatio=ar;} // dans la page : proportions idéales ; en fenêtre « au-dessus » : remplit la fenêtre
+  const r=svg.getBoundingClientRect();let Wp=r.width,Hp=r.height;if(!(Wp>8&&Hp>8)){Wp=I.IW;Hp=I.IH;}
+  const k=Math.min(Wp/I.IW,Hp/I.IH),frame=k>=KMIN,VW=Wp/k,VH=Hp/k,b=boxOf(S,d,!frame);
+  let sc;if(frame){const ins=3+(S.id==='scifi'?7:13)+I.pad;sc=Math.min((VW-2*ins)/b[2],(VH-2*ins)/b[3]);}else sc=Math.min(VW*.94/b[2],VH*.9/b[3]);
+  return {I,frame,VW,VH,sc,tx:VW/2-(b[0]+b[2]/2)*sc,ty:VH/2-(b[1]+b[3]/2)*sc};}
 function render(){
-  if(!svg)return;const S=skin(),d=data(),tm=Date.now();
-  const ti=themeInfo(),sg=[S.id,S.acc,ti&&ti.id,st.themed].join('|');
-  if(sg!==sig){sig=sg;gS.innerHTML=defs(S).replace('</defs>','<radialGradient id="ckVig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#7a4a14" stop-opacity="0"/><stop offset="1" stop-color="#7a4a14" stop-opacity=".38"/></radialGradient></defs>')+caseSvg(S);gT.innerHTML=themeDeco();}
+  if(!svg)return;const S=skin(),d=data(),tm=Date.now(),L=lay(S,d);
+  svg.setAttribute('viewBox',`0 0 ${q4(L.VW)} ${q4(L.VH)}`);
+  const ti=themeInfo(),sg=[S.id,S.acc,ti&&ti.id,st.themed,st.mode,L.frame,Math.round(L.VW),Math.round(L.VH)].join('|');
+  if(sg!==sig){sig=sg;gS.innerHTML=defs(S).replace('</defs>','<radialGradient id="ckVig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#7a4a14" stop-opacity="0"/><stop offset="1" stop-color="#7a4a14" stop-opacity=".38"/></radialGradient></defs>')+(L.frame?caseSvg(S,L.VW,L.VH):`<rect width="${q4(L.VW)}" height="${q4(L.VH)}" fill="${bareFill(S)}"/>`);gT.innerHTML=L.frame?themeDeco(L.VW,L.VH):'';}
   let body;
-  switch(st.mode){case 'analog':body=mAnalog(S,d);break;case 'binary':body=mBinary(S,d);break;case 'rings':body=mRings(S,d);break;case 'words':body=mWords(S,d);break;default:body=mDigital(S,d);}
-  if(S.id!=='craie')body+=`<rect x="16" y="16" width="368" height="268" rx="19" fill="url(#ckSpec)" pointer-events="none"/>`;
-  if(d.k==='timer'&&timer.done){const a=.35+.35*Math.sin(tm/160);body+=`<rect x="16" y="16" width="368" height="268" rx="22" fill="#e5383b" opacity="${f(a)}"/><text x="200" y="150" text-anchor="middle" dominant-baseline="central" font-family='${S.font}' font-size="44" font-weight="800" fill="#fff" stroke="#000" stroke-opacity=".5" stroke-width="1.2">Temps écoulé !</text>`;}
-  gD.innerHTML=body;
+  switch(st.mode){case 'analog':body=mAnalog(S,d);break;case 'binary':body=mBinary(S,d);break;case 'rings':body=mRings(S,d);break;case 'words':body=mWords(S,d);break;default:body=mDigital(S,d,!L.frame);}
+  let o=`<g transform="translate(${q4(L.tx)} ${q4(L.ty)}) scale(${q4(L.sc)})">${body}</g>`;
+  if(L.frame&&S.id!=='craie')o+=`<rect x="16" y="16" width="${f(L.VW-32)}" height="${f(L.VH-32)}" rx="19" fill="url(#ckSpec)" pointer-events="none"/>`;
+  if(d.k==='timer'&&timer.done){const a=.35+.35*Math.sin(tm/160),m=L.frame?16:0,fs=Math.min(48,L.VH*.3,L.VW/7.6);o+=`<rect x="${m}" y="${m}" width="${f(L.VW-2*m)}" height="${f(L.VH-2*m)}" rx="${L.frame?22:0}" fill="#e5383b" opacity="${f(a)}"/><text x="${f(L.VW/2)}" y="${f(L.VH/2)}" text-anchor="middle" dominant-baseline="central" font-family='${S.font}' font-size="${f(fs)}" font-weight="800" fill="#fff" stroke="#000" stroke-opacity=".5" stroke-width="1.2">Temps écoulé !</text>`;}
+  gD.innerHTML=o;
 }
 
 /* ---------- fenêtre ---------- */
@@ -5978,21 +6002,26 @@ function css(){const c=document.createElement('style');c.dataset.ck='1';c.textCo
 #ckWin button.ckValid{font-size:1.05em;padding:.5em 1.3em;background:#2f7d4f!important;font-weight:700}
 body.ck-set-open #bar,body.ck-set-open #bb{display:none!important}
 `;document.head.appendChild(c);}
-function fitSvg(){
-  if(!svg)return;
-  if(st.compact)svg.setAttribute('preserveAspectRatio','xMidYMid slice'); // remplit tout le cadre (quitte à rogner un peu les bords) : plus jamais de bande noire
-  else svg.removeAttribute('preserveAspectRatio'); // développé : on revoit tout le dessin
+function setOpen(on){document.body.classList.toggle('ck-set-open',!!on&&!pip);} // barres du tableau masquées seulement si le panneau ⚙ est dans la page (v115)
+function fitWin(){ // fenêtre « au-dessus » : hauteur remise aux proportions idéales, largeur choisie par l'utilisateur gardée.
+  // Chrome n'accepte ce redimensionnement que pendant un clic dans la fenêtre : appelé uniquement depuis des clics.
+  if(!pip||!svg||optBox.classList.contains('on'))return;
+  try{const r=svg.getBoundingClientRect();if(r.width<20)return;const I=ideal(skin(),data()),dh=Math.round(r.width*I.IH/I.IW-r.height);if(Math.abs(dh)>3)pip.resizeBy(0,dh);}catch(_){}
+}
+function growForOpt(){ // le panneau ⚙ doit tenir dans la fenêtre « au-dessus »
+  if(!pip)return;try{const F=win.querySelector('.ckF'),need=Math.ceil(optBox.scrollHeight+12-F.clientHeight);if(need>3)pip.resizeBy(0,need);}catch(_){}
 }
 function build(){
   css();win=document.createElement('div');win.id='ckWin';
   win.innerHTML=`<div class="ckH"><button class="tab" data-t="time" title="Heure">🕒</button><button class="tab" data-t="chrono" title="Chronomètre">⏱</button><button class="tab" data-t="timer" title="Minuteur">⏳</button><span class="sp"></span><button id="ckSet" title="Modes et designs">⚙</button><button id="ckX" title="Fermer (le chrono et le minuteur continuent)">✕</button></div>
-<div class="ckF"><svg id="ckSvg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"></svg><div class="ckO" id="ckO"></div></div><div class="ckC" id="ckC"></div><div class="ckL" id="ckL"></div><div class="ckR" id="ckR"></div>`;
+<div class="ckF"><svg id="ckSvg" viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg><div class="ckO" id="ckO"></div></div><div class="ckC" id="ckC"></div><div class="ckL" id="ckL"></div><div class="ckR" id="ckR"></div>`;
   document.body.appendChild(win);svg=win.querySelector('#ckSvg');svg.innerHTML='<g id="ckS"></g><g id="ckD"></g><g id="ckT"></g>';gS=svg.querySelector('#ckS');gD=svg.querySelector('#ckD');gT=svg.querySelector('#ckT');optBox=win.querySelector('#ckO');ctl=win.querySelector('#ckC');lapBox=win.querySelector('#ckL');
   win.addEventListener('pointerdown',e=>e.stopPropagation());
-  win.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.compact=(b.dataset.t==='time');save();buildCtl();render();win.classList.toggle('compact',st.compact);fitSvg();});
-  win.querySelector('.ckF').addEventListener('click',()=>{if(st.tab==='chrono')return;st.compact=!st.compact;save();win.classList.toggle('compact',st.compact);fitSvg();});
+  win.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.compact=(b.dataset.t==='time');save();buildCtl();win.classList.toggle('compact',st.compact);render();fitWin();});
+  win.querySelector('.ckF').addEventListener('click',e=>{if(e.target.closest('.ckO')||optBox.classList.contains('on'))return; // v115 : un clic dans le menu ⚙ ne replie plus la fenêtre (en-tête et ✕ disparaissaient)
+    if(st.tab==='chrono')return;st.compact=!st.compact;save();win.classList.toggle('compact',st.compact);render();fitWin();});
   win.querySelector('#ckX').onclick=()=>show(false);
-  win.querySelector('#ckSet').onclick=()=>{optBox.classList.toggle('on');document.body.classList.toggle('ck-set-open',optBox.classList.contains('on'));buildOpt();};
+  win.querySelector('#ckSet').onclick=()=>{const on=!optBox.classList.contains('on');optBox.classList.toggle('on',on);setOpen(on);buildOpt();if(on)growForOpt();else fitWin();};
   // déplacer
   const H=win.querySelector('.ckH');let dr=null;
   H.addEventListener('pointerdown',e=>{if(pip||e.target.closest('button'))return;dr={dx:e.clientX-win.offsetLeft,dy:e.clientY-win.offsetTop};H.setPointerCapture(e.pointerId);});
@@ -6028,7 +6057,7 @@ function buildCtl(){
     B('−10 s',()=>setTotal(Math.max(10000,timer.total-10000)));B('+10 s',()=>setTotal(timer.total+10000));
     (()=>{const bb=B(timer.run?'⏸':'▶',()=>{if(timer.done){setTotal(timer.total);}
       if(timer.run){timer.left=timerLeft();timer.run=false;}
-      else{if(timer.left<=0)timer.left=timer.total;timer.t0=Date.now();timer.run=true;timer.done=false;st.compact=true;save();win.classList.add('compact');fitSvg();} // repli seulement au démarrage effectif
+      else{if(timer.left<=0)timer.left=timer.total;timer.t0=Date.now();timer.run=true;timer.done=false;st.compact=true;save();win.classList.add('compact');fitWin();} // repli seulement au démarrage effectif
     },'big'+(timer.run?' stop':''));bb.title=timer.run?'Pause':'Démarrer';})();
     B('↺',()=>setTotal(timer.total));
     B(st.snd?'🔔':'🔕',()=>{st.snd=!st.snd;save();});
@@ -6042,26 +6071,27 @@ function buildOpt(){
   const t=document.createElement('button');t.className=st.themed?'ckYes':'ckNo';t.textContent='🎨 Thème';t.onclick=()=>{st.themed=!st.themed;save();buildOpt();place();render();};o.querySelector('#ckT').appendChild(t);
   if(canPip()){const p=document.createElement('button');p.className=st.pipOn!==false?'ckYes':'ckNo';p.textContent='🗗 Au-dessus';
     p.onclick=()=>{st.pipOn=st.pipOn===false;save();buildOpt();if(st.pipOn&&!pip&&st.open){openPip();}else if(!st.pipOn&&pip){const pw=pip;pw.close();setTimeout(()=>show(true),300);}};o.querySelector('#ckT').appendChild(p);}
-  const ok=document.createElement('button');ok.className='ckValid';ok.textContent='✅ Valider';ok.onclick=()=>{o.classList.remove('on');document.body.classList.remove('ck-set-open');};o.querySelector('#ckT').appendChild(ok);
+  const ok=document.createElement('button');ok.className='ckValid';ok.textContent='✅ Valider';ok.onclick=()=>{o.classList.remove('on');setOpen(false);render();fitWin();};o.querySelector('#ckT').appendChild(ok);
 }
 /* fenêtre « toujours au premier plan » (au-dessus de Scratch, GeoGebra, Word, Chrome…) : Document Picture-in-Picture de Chrome */
 let pip=null;
 const canPip=()=>'documentPictureInPicture' in window;
 async function openPip(){
   try{
-    const w=Math.max(230,Math.min(700,Math.round(st.pw||340))),h=Math.round(w*(st.tab==='chrono'?1.12:0.98));
+    const w=Math.max(230,Math.min(700,Math.round(st.pw||340))),I=ideal(skin(),data()),ex=st.tab==='timer'?7.8:st.tab==='chrono'?5.8:2.6,h=Math.round(Math.min(w*1.5,(w*.97)*I.IH/I.IW+ex*w/23));
     const pw=await documentPictureInPicture.requestWindow({width:w,height:h});
     if(!win)build();const d=pw.document;d.title='Horloge';
     document.querySelectorAll('style[data-ck]').forEach(x=>d.head.appendChild(x.cloneNode(true)));
     const bs=d.createElement('style');bs.textContent='html,body{margin:0;height:100%;background:#141821;overflow:hidden}#ckWin{position:static!important;width:100%!important;height:100%!important;border-radius:0!important;border:0!important;box-shadow:none!important}#ckWin .ckR{display:none}#ckWin .ckH{cursor:default}#ckWin.on{display:flex!important;flex-direction:column}.ckF{flex:1 1 auto;min-height:0;display:flex}.ckF svg{flex:1;width:100%!important;height:100%!important;aspect-ratio:auto!important}.ckL{flex:none}';d.head.appendChild(bs);
     d.body.appendChild(win);pip=pw;place();
     pw.addEventListener('resize',()=>{place();st.pw=pw.innerWidth;save();lastKey=null;render();});
-    pw.addEventListener('pagehide',()=>{if(pip!==pw)return;pip=null;document.body.appendChild(win);win.style.fontSize='';st.open=false;save();win.classList.remove('on');});
+    pw.addEventListener('pagehide',()=>{if(pip!==pw)return;pip=null;optBox.classList.remove('on');document.body.classList.remove('ck-set-open');document.body.appendChild(win);win.style.fontSize='';st.open=false;save();win.classList.remove('on');});
     return true;
   }catch(_){pip=null;return false;}
 }
 function show(v){
   if(!win)build();
+  if(!v){optBox.classList.remove('on');document.body.classList.remove('ck-set-open');} // v115 : fermer l'horloge avec le menu ⚙ ouvert masquait la barre du bas
   if(!v&&pip){const p=pip;st.open=false;save();try{p.close();}catch(_){}return;}
   if(v){st.compact=false;save();win.classList.remove('compact');} // au lancement du module, l'interface complète est toujours visible
   if(v&&!pip&&st.pipOn!==false&&canPip()&&(!navigator.userActivation||navigator.userActivation.isActive)){
@@ -6076,7 +6106,7 @@ function tick(){
   if(timer.run&&timerLeft()<=0){timer.run=false;timer.left=0;timer.done=true;beep();buildCtl();}
   if(!st.open)return;
   const smooth=(st.tab!=='time')&&(chrono.run||timer.run||timer.done)||(st.tab==='time'&&(st.mode==='analog'||st.mode==='rings'||st.skin==='steampunk'))||timer.done;
-  const key=smooth?Math.random():Math.floor(Date.now()/500)+st.mode+st.skin+st.tab+(window.TBI_TH&&window.TBI_TH.cur)+st.themed+st.w;
+  const r=svg&&svg.getBoundingClientRect(),key=smooth?Math.random():Math.floor(Date.now()/500)+st.mode+st.skin+st.tab+(window.TBI_TH&&window.TBI_TH.cur)+st.themed+st.w+(r?Math.round(r.width)+'x'+Math.round(r.height):'');
   if(key!==lastKey||smooth){lastKey=key;render();}
 }
 let ac=null;
