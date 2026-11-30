@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v115</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Tableau interactif — v117</title>
 <script>if(/^https?:$/.test(location.protocol)){for(const [r,h] of [['manifest','manifest.webmanifest'],['icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l);}}</script>
 <style>
 :root{--bar:var(--bar);--btn:var(--btn);--btnh:var(--btnh);--acc:var(--acc);--txt:#eef1f6;--mut:#9aa3b5}
@@ -286,6 +286,7 @@ body.filling #live{cursor:crosshair}
 #anaCard .achd b{font-size:16px}#anaCard .sp{flex:1}
 #anaCard .achd button{background:var(--btn2);color:#fff;border:0;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
 #acBody{padding:12px 16px;overflow:auto;font-size:22px;line-height:1.45}
+#anaCard #acBody{background:#fbfcfe!important;color:#111!important} /* v116 : formules noires sur fond clair, quel que soit le thème */
 #acBody div{padding:2px 0}
 #acBody .srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 8px;border-left:4px solid #b9a5e8;margin:4px 0;border-radius:4px;animation:srIn .35s ease}
 #acBody .srow.sol{background:#f1ebff;border-left-color:#6a3fd1}
@@ -772,6 +773,19 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
 /* v112 : coche sur le vert de correction */
 .rsw[data-c="#008937"],.sw[data-c="#008937"],.zc[data-c="#008937"],[data-key="acol#008937"]{position:relative}
 .rsw[data-c="#008937"]::after,.sw[data-c="#008937"]::after,.zc[data-c="#008937"]::after,[data-key="acol#008937"]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:900 17px/1 system-ui,'Segoe UI Symbol',sans-serif;pointer-events:none}
+
+/* v117 : animations d'ouverture (menus, fenêtres, cartes) et de changement de page ; désactivées si Windows demande moins d'animations */
+@media (prefers-reduced-motion:no-preference){
+@keyframes tbiPop{from{opacity:0;scale:.965;translate:0 6px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes tbiFade{from{opacity:0}to{opacity:1}}
+@keyframes tbiTurn{from{opacity:.4}to{opacity:1}}
+#menu.on,#bgMenu.on,#stylePop.on,#dashPop.on,#zonePop.on,.pop.on,#ctx.on,#ggbPanel.on,#numpad.on,#expList.on,#pagesPanel.on,.dlg.on,.mdl.on .mbox,#anaCard.on,#ckWin.on,#dashBox.on{animation:tbiPop .2s cubic-bezier(.2,.8,.3,1)}
+.mdl.on,#pasteZone.on{animation:tbiFade .2s ease}
+#board.tbiTurn{animation:tbiTurn .25s ease}
+}
+/* v117 : mode aide */
+.helpBub{position:fixed;z-index:95;max-width:340px;background:#fffbe6;color:#222;border:2px solid var(--acc,#2f6fed);border-radius:12px;padding:10px 14px;font-size:18px;line-height:1.35;box-shadow:0 8px 24px #0006;pointer-events:none}
+body.helpMode #bar button,body.helpMode #bb button{outline:2px dashed var(--acc,#2f6fed);outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -912,6 +926,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
   <button id="mGgbClear" style="display:none">◯ Supprimer les figures GeoGebra de la page</button>
   <div class="mh">Affichage</div>
   <button id="mSettings">⚙️ Paramètres (main, dossiers, thème…)…</button>
+  <button id="mHelp">❓ À quoi sert ce bouton ?</button>
   <button id="mFs" style="display:none">⛶ Plein écran</button>
   <button id="mPos" style="display:none">📍 Barre d'outils : à droite</button>
   <button id="mAnalyse"></button>
@@ -957,7 +972,7 @@ body.book-on #mSave,body.book-on #mSaveAs,body.book-on #freeExport{display:none}
   <div class="mrowb end"><button id="crsClose">Fermer</button></div>
 </div></div>
 <div id="setDlg" class="mdl"><div class="mbox wide">
-  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v115 · 30/11/2026</small></h3>
+  <h3>⚙️ Paramètres <small style="font-weight:400;opacity:.65;font-size:12px">— version v117 · 30/11/2026</small></h3>
   <div class="sec"><b>Main d'écriture</b><div id="stHand" class="btnrow"><button data-h="gaucher">✋ Gaucher (outils à droite)</button><button data-h="droitier">🤚 Droitier (outils à gauche)</button></div></div>
   <div class="sec"><b>Sélection (Manipuler)</b><div id="stSel" class="btnrow"><button data-sm="rect">▭ Cadre rectangulaire</button><button data-sm="free">➰ Forme libre (lasso)</button></div><div class="mut">Glisser dans le vide avec ✋ Manipuler : on encadre les objets à sélectionner.</div></div>
   <div class="sec"><b>Dossier des classes</b> <span id="stRoot" class="mut"></span>
@@ -3736,6 +3751,10 @@ function nodeTex(n,v){ // l'expression telle qu'écrite
     case '÷':return '\\frac{'+nodeTex(n.a,v)+'}{'+nodeTex(n.b,v)+'}';case '^':return nodeTex(n.a,v)+'^{'+n.e+'}';}
 }
 /* factorisation (coefficients rationnels) */
+function rootTex(m,den){ // k√r/den simplifié (m, den > 0)
+  const f=factorize(m);let k=1n,r=1n;for(const [pp,e] of f){k*=pp**BigInt(Math.floor(e/2));if(e%2)r*=pp;}
+  const c=Q(k,den);if(r===1n)return qTex(c);
+  return c.d===1n?(c.n===1n?'':String(c.n))+'\\sqrt{'+r+'}':'\\frac{'+(c.n===1n?'':c.n)+'\\sqrt{'+r+'}}{'+c.d+'}';}
 function factorTex(R,v){
   if(!R.length)return null;
   const deg=R[0].d,lcmD=R.reduce((a,t)=>a*t.c.d/gcdB(a,t.c.d),1n);
@@ -3745,7 +3764,7 @@ function factorTex(R,v){
   const inner=ints.map(t=>({c:Q(t.c/g),d:t.d-m}));
   const k=Q(g,lcmD); // facteur numérique
   const pref=(k.n===k.d?'':k.n===-k.d?'-':qTex(k))+(m===0?'':m===1?v:v+'^{'+m+'}');
-  let body=null,note='';
+  let body=null,note='',cx=null;
   if(inner[0].d===2){
     const a=(inner.find(t=>t.d===2)||{c:Q(0n)}).c.n,b=(inner.find(t=>t.d===1)||{c:Q(0n)}).c.n,c=(inner.find(t=>t.d===0)||{c:Q(0n)}).c.n;
     const D=b*b-4n*a*c,r=isqrt(D<0n?0n:D);
@@ -3755,10 +3774,15 @@ function factorTex(R,v){
       const lt=lead.n===lead.d?'':lead.n===-lead.d?'-':qTex(lead);
       if(D===0n){body=lt+fac(-b,2n*a).replace(/\\right\)$/,'\\right)^{2}');note='identité remarquable (a ± b)²';}
       else{body=lt+fac(-b-r,2n*a)+fac(-b+r,2n*a);if(b===0n)note='identité remarquable a² − b² = (a − b)(a + b)';}
-    }else note=LEVEL<2?'pas de factorisation évidente':D<0n?'pas de factorisation possible (Δ < 0)':'pas de factorisation avec des nombres rationnels (Δ = '+D+')';
+    }else{ // v116 : Δ non carré : racines irrationnelles (dans ℝ) ou complexes (dans ℂ), jamais « impossible »
+      const lead=a===1n?'':a===-1n?'-':String(a),p=Q(-b,2n*a),pt=p.n===0n?'':(p.n>0n?' - '+qTex(p):' + '+qTex(Q(-p.n,p.d))),sq=rootTex(D<0n?-D:D,2n*(a<0n?-a:a));
+      if(D<0n){const im=sq==='1'?'i':sq+'\\,i';cx=lead+'\\left('+v+pt+' - '+im+'\\right)\\left('+v+pt+' + '+im+'\\right)';note='Δ = '+D+' < 0 : pas de factorisation dans ℝ';}
+      else{body=lead+'\\left('+v+pt+' - '+sq+'\\right)\\left('+v+pt+' + '+sq+'\\right)';note='Δ = '+D+' : racines irrationnelles';}
+    }
   }
-  if(!body){if(pref==='')return {tex:null,note:note||'pas de facteur commun'};body=inner.length===1&&inner[0].d===0?'':'\\left('+polyTex(inner,v)+'\\right)';if(!body)return {tex:null,note:'déjà sous forme factorisée'};}
-  return {tex:(pref+body).replace(/^-\\left/,'-\\left'),note};
+  const CX=cx&&(pref+cx);
+  if(!body){if(pref==='')return {tex:null,note:note||'pas de facteur commun',cx:CX};body=inner.length===1&&inner[0].d===0?'':'\\left('+polyTex(inner,v)+'\\right)';if(!body)return {tex:null,note:'déjà sous forme factorisée',cx:CX};}
+  return {tex:(pref+body).replace(/^-\\left/,'-\\left'),note,cx:CX};
 }
 /* ---- compléments : racines complexes, équations du 3e degré ---- */
 const qf=q=>Number(q.n)/Number(q.d);
@@ -3851,7 +3875,7 @@ function solveSteps(L,R,v,src){
     }
     if(LEVEL<2){rows.length=0;if(PR.length)rows.push({tex:polyTex(P,v)+' = 0',note:'tout du même côté'});rows.push(...encadrRows(P,v));return rows;}
     rows.push({tex:'\\Delta = b^{2} - 4ac = '+qTex(D),note:'discriminant (lycée)'});
-    if(D.n<0n){rows.push({tex:'\\text{pas de solution réelle}',note:'Δ < 0',sol:LEVEL<3});if(LEVEL>=3){const q=quadExact(a,b,c,v);rows.push({tex:q.tex,note:q.note,sol:true});}return rows;}
+    if(D.n<0n){rows.push({tex:'\\text{pas de solution réelle}',note:'Δ < 0',sol:LEVEL<3});{const q=quadExact(a,b,c,v);rows.push({tex:q.tex,note:LEVEL>=3?q.note:'dans ℂ, avec i² = −1 (hors programme)',sol:LEVEL>=3});}return rows;}
     {const A=Number(a.n)/Number(a.d),B=Number(b.n)/Number(b.d),Dn=Number(D.n)/Number(D.d),s1=(-B-Math.sqrt(Dn))/(2*A),s2=(-B+Math.sqrt(Dn))/(2*A),f2=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:3});
       rows.push({tex:v+' = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}'});rows.push({tex:v+' \\approx '+f2(s1)+' \\quad\\text{ou}\\quad '+v+' \\approx '+f2(s2),note:'solutions approchées',sol:true});}
     return rows;
@@ -3870,7 +3894,12 @@ function encadrRows(P,v){ // approche collège : tableau de valeurs puis encadre
   const deg=Math.max(...P.map(t=>t.d));let c0=ch.length?Math.round(ch.reduce((a,q)=>a+q[0],0)/ch.length):(deg===2?Math.round(-(P.find(t=>t.d===1)?Number(P.find(t=>t.d===1).c.n)/Number(P.find(t=>t.d===1).c.d):0)/(2*Number(P.find(t=>t.d===2).c.n)/Number(P.find(t=>t.d===2).c.d))):0);
   const xs=[];for(let k=c0-4;k<=c0+4;k++)xs.push(k);
   rows.push({tex:'\\begin{array}{c|'+'c'.repeat(xs.length)+'} '+v+' & '+xs.map(k=>String(k).replace('-','−')).join(' & ')+' \\\\ \\hline f('+v+') & '+xs.map(k=>fm(fn(k))).join(' & ')+' \\end{array}',note:'tableau de valeurs (à la calculatrice)'});
-  if(!ch.length){rows.push({tex:'\\text{f(x) ne change pas de signe : pas de solution}',note:'la courbe ne coupe pas l\'axe des abscisses (on peut la tracer avec GeoGebra)',sol:true});return rows;}
+  if(!ch.length){
+    if(deg===2){const g=d=>(P.find(t=>t.d===d)||{c:Q(0n)}).c,a=g(2),b=g(1),c=g(0),D=qSub(qMul(b,b),qMul(Q(4n),qMul(a,c)));
+      if(D.n>=0n){const q=quadExact(a,b,c,v);rows.push({tex:q.tex,note:'solutions trop proches pour le tableau : formule du discriminant (lycée)',sol:true});return rows;} // v116 : évite un « pas de solution » faux
+      rows.push({tex:'\\text{pas de solution réelle}',note:'Δ = '+qStr(D)+' < 0 : la courbe ne coupe pas l\'axe des abscisses',sol:true});
+      rows.push({tex:cxPair(a,b,D,v),note:'dans ℂ, avec i² = −1 (hors programme collège)'});return rows;}
+    rows.push({tex:'\\text{f(x) ne change pas de signe entre −20 et 20}',note:'aucune solution dans cet intervalle (on peut tracer la courbe avec GeoGebra)',sol:true});return rows;}
   ch.forEach((q,i)=>{const n=ch.length>1?'_{'+(i+1)+'}':'';
     if(q[0]===q[1]){rows.push({tex:v+n+' = '+q[0],note:'f('+q[0]+') = 0',sol:true});return;}
     rows.push({tex:'f('+q[0]+') = '+fm(fn(q[0]))+' \\quad f('+q[1]+') = '+fm(fn(q[1])),note:'signes contraires : une solution '+v+n+' est entre '+q[0]+' et '+q[1]});
@@ -3994,7 +4023,8 @@ function litActions(C){
       stepCard(radial.info,'Développer',rows,true);return null;}],
     ['🔗','Factoriser',()=>{const f=factorTex(red,v);const rows=[{tex:src}];
       if(polyTex(red,v)!==src)rows.push({tex:'= '+polyTex(red,v),note:'forme réduite'});
-      if(f&&f.tex)rows.push({tex:'= '+f.tex,note:f.note||'facteur commun',sol:true});else rows.push({tex:'\\text{'+(f?f.note:'rien à factoriser')+'}'});
+      if(f&&f.tex)rows.push({tex:'= '+f.tex,note:f.note||'facteur commun',sol:!f.cx});else if(!(f&&f.cx))rows.push({tex:'\\text{'+(f?f.note:'rien à factoriser')+'}'});
+      if(f&&f.cx){if(!f.tex)rows.push({tex:'\\text{pas de factorisation dans } \\mathbb{R}',note:f.note});rows.push({tex:'= '+f.cx,note:'dans ℂ, avec i² = −1 (hors programme collège)',sol:true});}
       stepCard(radial.info,'Factoriser',rows,true);return null;}],
     ['✨','Réduire',()=>{stepCard(radial.info,'Réduire',[{tex:src},{tex:'= '+polyTex(red,v),note:'forme réduite',sol:true}],false);return null;}],
     ['🔢','Calculer pour '+v+' = …',()=>{const inf=radial.info;askValue(inf,'Calculer pour '+v+' = …',v,val=>{
@@ -4304,11 +4334,18 @@ $('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;
 
 /* pages */
 function goPage(i,scrollList=true){
+  {const bd=$('#board');if(bd&&i!==state.cur){bd.classList.remove('tbiTurn');void bd.offsetWidth;bd.classList.add('tbiTurn');}} // v117 : transition de page
   commitText();storeGgb();state.cur=i;state.sel=null;drawBg();redraw();restoreGgb();ensureGgbForPage();updateUI();renderPages();autosave();
   if(scrollList){const it=document.querySelector(`#ppList .pi[data-i="${i}"]`);if(it)it.scrollIntoView({block:'nearest'});}
 }
 $('#btnPrev').onclick=()=>{if(state.cur>0)goPage(state.cur-1);};
 $('#btnNext').onclick=()=>{if(state.cur<state.pages.length-1)goPage(state.cur+1);};
+for(const [id,first] of [['#btnPrev',true],['#btnNext',false]]){const b=$(id);let t=null,long=false; // v116 : appui long = première / dernière page
+  const stop=()=>clearTimeout(t);
+  b.addEventListener('pointerdown',()=>{long=false;stop();t=setTimeout(()=>{long=true;const i=first?0:state.pages.length-1;if(i!==state.cur)goPage(i);toast(first?'⏮ Première page':'⏭ Dernière page');},550);});
+  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+  b.addEventListener('click',e=>{if(long){long=false;e.stopImmediatePropagation();e.preventDefault();}},true);
+  b.addEventListener('contextmenu',e=>e.preventDefault());}
 function newPageAfter(){storeGgb();state.pages.splice(state.cur+1,0,Object.assign(newPage(),{bg:page().bg}));goPage(state.cur+1);toast('Page '+(state.cur+1)+' créée');}
 $('#btnNew').onclick=newPageAfter;
 $('#btnDupPage').onclick=()=>pageAction('dup',state.cur);
@@ -4427,6 +4464,19 @@ $('#mBg').onclick=()=>{closeMenus();$('#bgMenu').classList.add('on');};
 $('#setDlg').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget){saveCfg();pfAuto();$('#setDlg').classList.remove('on');}});
 document.addEventListener('pointerdown',e=>{const m=$('#menu');if(m&&m.classList.contains('on')&&!e.target.closest('#menu')&&!e.target.closest('#btnMenu')&&!e.target.closest('.dlg,.mdl'))closeMenus();},true);
 addEventListener('pagehide',()=>{try{pfAuto();}catch(_){}});
+/* v117 : mode aide — toucher un bouton affiche à quoi il sert, sans l'activer */
+{let on=false,tm=null,bub=null;
+  const stop=()=>{on=false;clearTimeout(tm);if(bub)bub.remove();bub=null;document.body.classList.remove('helpMode');};
+  const say=(txt,b)=>{if(bub)bub.remove();bub=document.createElement('div');bub.className='helpBub';bub.textContent=txt;document.body.appendChild(bub);
+    if(b){const r=b.getBoundingClientRect();bub.style.left=Math.min(innerWidth-bub.offsetWidth-8,Math.max(8,r.left+r.width/2-bub.offsetWidth/2))+'px';bub.style.top=Math.max(8,r.top>innerHeight/2?r.top-bub.offsetHeight-10:r.bottom+10)+'px';}
+    else{bub.style.left=(innerWidth-bub.offsetWidth)/2+'px';bub.style.top='20%';}
+    clearTimeout(tm);tm=setTimeout(stop,25000);};
+  for(const ev of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','contextmenu'])addEventListener(ev,e=>{if(!on)return;const b=e.target.closest&&e.target.closest('#bar button,#bb button');
+    if(!b){if(ev==='click')stop();return;}
+    e.preventDefault();e.stopImmediatePropagation();if(ev==='click'){const t=(b.title||b.getAttribute('aria-label')||b.textContent||'').trim();say(t||'Pas d’aide pour ce bouton',b);}},{capture:true,passive:false});
+  document.addEventListener('DOMContentLoaded',()=>{});
+  setTimeout(()=>{const m=$('#mHelp');if(m)m.onclick=()=>{closeMenus();setTimeout(()=>{on=true;document.body.classList.add('helpMode');say('Mode aide : touchez un bouton pour savoir à quoi il sert (il ne s’active pas). Touchez ailleurs pour sortir.');},0);};},0);
+}
 function closeMenus(){$('#menu').classList.remove('on');$('#bgMenu').classList.remove('on');$('#expList')?.classList.remove('on');const mm=$('#mExpMore');if(mm)mm.textContent='▾';}
 $('#btnMenu').onclick=()=>{const on=!$('#menu').classList.contains('on');closeMenus();if(on)$('#menu').classList.add('on');};
 $('#mFs').onclick=()=>{closeMenus();if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();};
@@ -6013,14 +6063,17 @@ function growForOpt(){ // le panneau ⚙ doit tenir dans la fenêtre « au-dessu
 }
 function build(){
   css();win=document.createElement('div');win.id='ckWin';
-  win.innerHTML=`<div class="ckH"><button class="tab" data-t="time" title="Heure">🕒</button><button class="tab" data-t="chrono" title="Chronomètre">⏱</button><button class="tab" data-t="timer" title="Minuteur">⏳</button><span class="sp"></span><button id="ckSet" title="Modes et designs">⚙</button><button id="ckX" title="Fermer (le chrono et le minuteur continuent)">✕</button></div>
+  win.innerHTML=`<div class="ckH"><button class="tab" data-t="time" title="Heure">🕒</button><button class="tab" data-t="chrono" title="Chronomètre">⏱</button><button class="tab" data-t="timer" title="Minuteur">⏳</button><span class="sp"></span><button id="ckZm" title="Réduire la fenêtre">➖</button><button id="ckZp" title="Agrandir la fenêtre">➕</button><button id="ckSet" title="Modes et designs">⚙</button><button id="ckX" title="Fermer (le chrono et le minuteur continuent)">✕</button></div>
 <div class="ckF"><svg id="ckSvg" viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg><div class="ckO" id="ckO"></div></div><div class="ckC" id="ckC"></div><div class="ckL" id="ckL"></div><div class="ckR" id="ckR"></div>`;
-  document.body.appendChild(win);svg=win.querySelector('#ckSvg');svg.innerHTML='<g id="ckS"></g><g id="ckD"></g><g id="ckT"></g>';gS=svg.querySelector('#ckS');gD=svg.querySelector('#ckD');gT=svg.querySelector('#ckT');optBox=win.querySelector('#ckO');ctl=win.querySelector('#ckC');lapBox=win.querySelector('#ckL');
+  document.body.appendChild(win);svg=win.querySelector('#ckSvg');svg.innerHTML='<g id="ckS"></g><g id="ckD"></g><g id="ckT"></g><rect id="ckHit" x="0" y="0" width="100%" height="100%" fill="#000" fill-opacity="0"/>';gS=svg.querySelector('#ckS');gD=svg.querySelector('#ckD');gT=svg.querySelector('#ckT');optBox=win.querySelector('#ckO');ctl=win.querySelector('#ckC');lapBox=win.querySelector('#ckL');
   win.addEventListener('pointerdown',e=>e.stopPropagation());
   win.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.compact=(b.dataset.t==='time');save();buildCtl();win.classList.toggle('compact',st.compact);render();fitWin();});
   win.querySelector('.ckF').addEventListener('click',e=>{if(e.target.closest('.ckO')||optBox.classList.contains('on'))return; // v115 : un clic dans le menu ⚙ ne replie plus la fenêtre (en-tête et ✕ disparaissaient)
     if(st.tab==='chrono')return;st.compact=!st.compact;save();win.classList.toggle('compact',st.compact);render();fitWin();});
   win.querySelector('#ckX').onclick=()=>show(false);
+  for(const [id,k] of [['#ckZm',.85],['#ckZp',1.18]]){const b=win.querySelector(id);if(b)b.onclick=()=>{ // v116 : taille au stylet (le bord de la fenêtre est trop fin)
+    if(pip){try{pip.resizeBy(Math.round(pip.innerWidth*(k-1)),Math.round(pip.innerHeight*(k-1)));st.pw=Math.round(pip.innerWidth*k);save();}catch(_){}}
+    else{st.w=Math.max(230,Math.min(900,Math.round(st.w*k)));save();place();lastKey=null;render();}};}
   win.querySelector('#ckSet').onclick=()=>{const on=!optBox.classList.contains('on');optBox.classList.toggle('on',on);setOpen(on);buildOpt();if(on)growForOpt();else fitWin();};
   // déplacer
   const H=win.querySelector('.ckH');let dr=null;
